@@ -7,21 +7,25 @@
         .img-layer { 
             position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
             background-size: contain; background-repeat: no-repeat; background-position: center; 
+            opacity: 0; /* 初期状態はどちらも隠す */
         }
         
-        /* 背面の画像B：最初から不透明度1で配置（重なり順を下に） */
-        #img-b { z-index: 1; opacity: 1; }
+        #img-a { z-index: 2; }
+        #img-b { z-index: 1; }
 
-        /* 前面の画像A：重なり順を上にし、一定時間後にフェードアウト */
-        #img-a { 
-            z-index: 2; 
+        /* アニメーション：Aが3秒後に1秒かけて消える */
+        .start-anim #img-a {
             opacity: 1;
-            animation: fadeOut 1.5s ease forwards 3s; /* 3秒待って1秒かけて消える */
+            animation: fadeOut 1s ease forwards 3s;
+        }
+
+        /* Bはアニメーションせず、最初から表示状態にする */
+        .start-anim #img-b {
+            opacity: 1;
         }
 
         @keyframes fadeOut {
-            0% { opacity: 1; }
-            100% { opacity: 0; }
+            to { opacity: 0; }
         }
     </style>
 </head>
@@ -31,11 +35,27 @@
 
     <script>
         const params = new URLSearchParams(window.location.search);
-        const imgA = params.get('a');
-        const imgB = params.get('b');
+        const srcA = decodeURIComponent(params.get('a') || '');
+        const srcB = decodeURIComponent(params.get('b') || '');
         
-        if(imgA) document.getElementById('img-a').style.backgroundImage = `url(${decodeURIComponent(imgA)})`;
-        if(imgB) document.getElementById('img-b').style.backgroundImage = `url(${decodeURIComponent(imgB)})`;
+        const elA = document.getElementById('img-a');
+        const elB = document.getElementById('img-b');
+
+        // 画像のプリロード（読み込み待ち）
+        const imgObj = new Image();
+        if (srcA) {
+            imgObj.src = srcA;
+            elA.style.backgroundImage = `url(${srcA})`;
+            
+            // Aの読み込みが終わったらクラスを付与してアニメーション開始
+            imgObj.onload = () => {
+                document.body.classList.add('start-anim');
+            };
+        }
+
+        if (srcB) {
+            elB.style.backgroundImage = `url(${srcB})`;
+        }
     </script>
 </body>
 </html>
